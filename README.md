@@ -10,12 +10,12 @@
 
 <p align="center">
   <img width="220" src="assets/badges/badge_em-construcao-orange-v1.svg"><br>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10 or newer">
-  <img src="https://img.shields.io/badge/Gradio-6.0%2B-F97316?style=for-the-badge" alt="Gradio 6.0 or newer">
-  <img src="https://img.shields.io/badge/Trimesh-4.0%2B-475569?style=for-the-badge" alt="Trimesh 4.0 or newer"><br>
-  <img src="https://img.shields.io/badge/NumPy-1.24%2B-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy 1.24 or newer">
-  <img src="https://img.shields.io/badge/Pillow-10%2B-64748B?style=for-the-badge" alt="Pillow 10 or newer">
-  <img src="https://img.shields.io/badge/SciPy-1.11%2B-245C87?style=for-the-badge&logo=scipy&logoColor=white" alt="SciPy 1.11 or newer">
+  <a href="https://www.python.org/" title="Python: the language the app is written in"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10 or newer"></a>
+  <a href="https://www.gradio.app/" title="Gradio: powers the local web interface"><img src="https://img.shields.io/badge/Gradio-6.0%2B-F97316?style=for-the-badge" alt="Gradio 6.0 or newer"></a>
+  <a href="https://trimesh.org/" title="Trimesh: loads, processes, and exports 3D meshes"><img src="https://img.shields.io/badge/Trimesh-4.0%2B-475569?style=for-the-badge" alt="Trimesh 4.0 or newer"></a><br>
+  <a href="https://numpy.org/" title="NumPy: array math used throughout mesh processing"><img src="https://img.shields.io/badge/NumPy-1.24%2B-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy 1.24 or newer"></a>
+  <a href="https://python-pillow.org/" title="Pillow: reads and processes input images"><img src="https://img.shields.io/badge/Pillow-10%2B-64748B?style=for-the-badge" alt="Pillow 10 or newer"></a>
+  <a href="https://scipy.org/" title="SciPy: numerical routines used in mesh processing"><img src="https://img.shields.io/badge/SciPy-1.11%2B-245C87?style=for-the-badge&logo=scipy&logoColor=white" alt="SciPy 1.11 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6D4587?style=for-the-badge" alt="MIT License"></a>
 </p>
 
@@ -26,9 +26,9 @@ requires CUDA-enabled PyTorch, an installed engine, and its model weights.
 ## Preview
 
 <p align="left">
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <a href="https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/HTML5" title="HTML5: structure of the interactive mockup page"><img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" title="CSS3: styling of the interactive mockup page"><img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white" alt="CSS3"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" title="JavaScript: interactivity of the mockup page"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ The mockup previews the interface; it does not generate 3D models.
 
 
 
-## Features
+ ## Features
 
 - Image-to-3D configuration, batch runs, and model library.
 - Mesh processing and export to formats including GLB, OBJ, STL, FBX, USDZ,
@@ -50,15 +50,6 @@ The mockup previews the interface; it does not generate 3D models.
 - Rigging, pose application, and pose extraction from photos are not yet
   implemented.
 
-## Roadmap
-
-- [x] Interface, pipeline, export and model library
-- [x] CUDA-enabled PyTorch validated on the reference GPU (see [hardware requirements](docs/requisitos-hardware.md))
-- [x] End-to-end mesh generation validated on real hardware (TripoSR; Stable Fast 3D and InstantMesh still pending)
-- [ ] Rigging, pose application, and pose extraction from photos
-- [ ] Research framework (dataset, metrics, hardware profiling, statistical analysis)
-
-[Detailed visual roadmap](https://claude.ai/artifact/DDg13FKR7u9FB4rjskedkX)
 
 ## Quick start
 
@@ -115,11 +106,11 @@ real install steps, which do not require installing the CUDA Toolkit. Stable
 Fast 3D and InstantMesh are present as engine adapters but not yet validated.
 
 <p align="left">
-  <img src="https://img.shields.io/badge/PyTorch-optional-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch, optional for the base app">
-  <img src="https://img.shields.io/badge/CUDA-required%20for%20GPU-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA for GPU generation">
-  <img src="https://img.shields.io/badge/TripoSR-optional-475569?style=for-the-badge" alt="TripoSR optional engine">
-  <img src="https://img.shields.io/badge/Stable%20Fast%203D-optional-334155?style=for-the-badge" alt="Stable Fast 3D optional engine">
-  <img src="https://img.shields.io/badge/InstantMesh-optional-1E40AF?style=for-the-badge" alt="InstantMesh optional engine">
+  <a href="https://pytorch.org/" title="PyTorch: runs the 3D generation engines"><img src="https://img.shields.io/badge/PyTorch-optional-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch, optional for the base app"></a>
+  <a href="https://developer.nvidia.com/cuda-toolkit" title="CUDA: NVIDIA GPU acceleration for generation"><img src="https://img.shields.io/badge/CUDA-required%20for%20GPU-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA for GPU generation"></a>
+  <a href="https://github.com/VAST-AI-Research/TripoSR" title="TripoSR: fast image-to-3D engine, no PBR textures"><img src="https://img.shields.io/badge/TripoSR-optional-475569?style=for-the-badge" alt="TripoSR optional engine"></a>
+  <a href="https://github.com/Stability-AI/stable-fast-3d" title="Stable Fast 3D: image-to-3D engine with PBR textures"><img src="https://img.shields.io/badge/Stable%20Fast%203D-optional-334155?style=for-the-badge" alt="Stable Fast 3D optional engine"></a>
+  <a href="https://github.com/TencentARC/InstantMesh" title="InstantMesh: multi-view image-to-3D engine"><img src="https://img.shields.io/badge/InstantMesh-optional-1E40AF?style=for-the-badge" alt="InstantMesh optional engine"></a>
 </p>
 
 | Engine | Suggested VRAM | Notes |
@@ -134,10 +125,10 @@ are maintained separately and may have their own requirements and licenses.
 ### Optional integrations
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Blender-optional-F5792A?style=for-the-badge&logo=blender&logoColor=white" alt="Blender optional integration">
-  <img src="https://img.shields.io/badge/Ollama-optional-374151?style=for-the-badge" alt="Ollama optional integration">
-  <img src="https://img.shields.io/badge/Segment%20Anything-optional-4158D0?style=for-the-badge" alt="Segment Anything optional integration">
-  <img src="https://img.shields.io/badge/Real--ESRGAN-optional-6D28D9?style=for-the-badge" alt="Real-ESRGAN optional integration">
+  <a href="https://www.blender.org/" title="Blender: additional mesh export formats, including FBX and USDZ"><img src="https://img.shields.io/badge/Blender-optional-F5792A?style=for-the-badge&logo=blender&logoColor=white" alt="Blender optional integration"></a>
+  <a href="https://ollama.com/" title="Ollama: runs the local LLM for the natural-language agent"><img src="https://img.shields.io/badge/Ollama-optional-374151?style=for-the-badge" alt="Ollama optional integration"></a>
+  <a href="https://segment-anything.com/" title="Segment Anything: splits an image into separate objects"><img src="https://img.shields.io/badge/Segment%20Anything-optional-4158D0?style=for-the-badge" alt="Segment Anything optional integration"></a>
+  <a href="https://github.com/xinntao/Real-ESRGAN" title="Real-ESRGAN: upscales and enhances input images"><img src="https://img.shields.io/badge/Real--ESRGAN-optional-6D28D9?style=for-the-badge" alt="Real-ESRGAN optional integration"></a>
 </p>
 
 | Integration | Purpose | Current status |
@@ -153,7 +144,7 @@ are maintained separately and may have their own requirements and licenses.
 Install the development dependencies with `python -m pip install -e ".[dev]"`.
 Run the test suite with:
 
-<img src="https://img.shields.io/badge/pytest-8%2B-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest 8 or newer">
+<a href="https://pytest.org/" title="pytest: the test framework used for this project's test suite"><img src="https://img.shields.io/badge/pytest-8%2B-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="pytest 8 or newer"></a>
 
 ```powershell
 python -m pytest -q
@@ -179,6 +170,15 @@ espresso-3d/
 
 To add an engine, implement the `Engine` interface under
 `src/espresso3d/engines/` and register it in `ENGINES`.
+
+## Roadmap
+> - [x] Interface, pipeline, export and model library
+> - [x] CUDA-enabled PyTorch validated on the reference GPU (see [hardware requirements](docs/requisitos-hardware.md))
+> - [x] End-to-end mesh generation validated on real hardware (TripoSR; Stable Fast 3D and InstantMesh still pending)
+> - [ ] Rigging, pose application, and pose extraction from photos
+> - [ ] Research framework (dataset, metrics, hardware profiling, statistical analysis)
+
+[Detailed visual roadmap](https://claude.ai/artifact/DDg13FKR7u9FB4rjskedkX)
 
 ## License
 
