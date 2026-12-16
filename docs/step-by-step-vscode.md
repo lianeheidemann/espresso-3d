@@ -4,6 +4,18 @@ Este roteiro parte do estado atual do repositório: o código foi escrito, mas a
 
 > **Importante:** o repositório já contém a interface, o pipeline, três adaptadores de motores 3D, exportação e testes. Não comece reescrevendo tudo. Primeiro execute a aplicação sem motor; depois valide um motor de cada vez.
 
+## Roadmap
+
+- [x] 1. Preparar o computador
+- [x] 2. Baixar o repositório e abrir no VS Code
+- [x] 3. Criar um ambiente isolado
+- [x] 4. Instalar o projeto e abrir a interface
+- [x] 5. Rodar a verificação automatizada
+- [x] 6. Habilitar a RTX 3060 no PyTorch
+- [ ] 7. Instalar e testar um único motor
+- [ ] 8. Implementar o que falta depois da primeira geração
+- [ ] 9. Registrar o que foi confirmado
+
 ## Seu computador e o primeiro motor
 
 A configuração registrada para seu notebook é Windows 11, NVIDIA GeForce RTX 3060 Laptop com 6 GB de VRAM e 16 GB de RAM. Para a primeira tentativa, escolha **TripoSR**: o projeto o indica para GPUs a partir de 4 GB. O Stable Fast 3D declara 6 GB como mínimo, então pode ficar sem margem de memória. O InstantMesh pede 8 GB ou mais.
@@ -47,7 +59,7 @@ Antes de alterar arquivos, crie uma branch para o trabalho:
 git switch -c test/primeira-execucao
 ```
 
-No VS Code, confira a árvore do projeto. O código Python está em `src/espresso3d/`; os testes estão em `tests/`; as instruções existentes estão em `docs/software/SETUP.md`.
+No VS Code, confira a árvore do projeto. O código Python está em `src/espresso3d/`; os testes estão em `tests/`.
 
 ## 3. Criar um ambiente isolado ✅
 
@@ -106,7 +118,7 @@ Se algum teste falhar, copie o primeiro traceback completo e registre:
 
 Corrija uma falha por vez e rode o comando novamente. Não apague testes para fazer a execução ficar verde.
 
-## 6. Habilitar a RTX 3060 no PyTorch
+## 6. Habilitar a RTX 3060 no PyTorch ✅
 
 Primeiro confira se o driver NVIDIA está funcionando:
 
@@ -114,7 +126,7 @@ Primeiro confira se o driver NVIDIA está funcionando:
 nvidia-smi
 ```
 
-Em seguida, abra o [seletor oficial de instalação do PyTorch](https://pytorch.org/get-started/locally/) e escolha **Windows**, **Pip**, **Python** e uma opção **CUDA**. Copie para o terminal o comando gerado pelo seletor. O guia antigo do repositório mostra um comando CUDA 12.4; confira o seletor atual antes de usar esse comando.
+Em seguida, abra o [seletor oficial de instalação do PyTorch](https://pytorch.org/get-started/locally/) e escolha **Windows**, **Pip**, **Python** e uma opção **CUDA**. Copie para o terminal o comando gerado pelo seletor. O guia antigo do repositório mostra um comando CUDA 12.4; confira o seletor atual antes de usar esse comando — ele muda com o tempo.
 
 Valide a instalação:
 
@@ -123,6 +135,22 @@ python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA dispo
 ```
 
 Para prosseguir com geração acelerada, o resultado precisa indicar `CUDA disponível: True` e identificar a RTX 3060. Se aparecer `False`, pare aqui: confira se o terminal está usando o interpretador de `.venv` e reinstale PyTorch pelo seletor oficial. O comando `nvidia-smi` funcionar, sozinho, não prova que o PyTorch instalado consegue usar CUDA.
+
+**Resultado observado em 2026-12-16**, neste computador (Windows, RTX 3060 Laptop, driver com `CUDA UMD Version: 13.3`): o seletor oficial ofereceu CUDA 13.2 e 13.4 para Stable (2.15.0); como o driver relata suporte até 13.3, foi escolhido CUDA 13.2 em vez da opção mais nova. Comando executado:
+
+```powershell
+pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+```
+
+Saída da validação:
+
+```text
+PyTorch: 2.15.0+cu132
+CUDA disponível: True
+GPU: NVIDIA GeForce RTX 3060 Laptop GPU
+```
+
+O download do wheel do `torch` tem cerca de 2,1 GB; confira espaço livre em disco antes de instalar (neste computador, o disco C: ficou em 98% de uso, com 11 GB livres, após a instalação). Isso confirma que o PyTorch enxerga a GPU — a geração 3D pelos motores (etapa 7) ainda não foi testada nesta máquina.
 
 ## 7. Instalar e testar um único motor
 
@@ -155,7 +183,7 @@ Implemente e valide em ordem, mantendo cada mudança pequena:
 5. **Formatos adicionais:** validar GLB, OBJ, STL e 3MF antes de instalar Blender e testar FBX, USDZ ou outros formatos que dependem dele.
 6. **Opcionais:** acrescentar SAM, Real-ESRGAN, Ollama e UniRig apenas quando o fluxo básico estiver estável e houver necessidade real deles.
 
-Há pelo menos um recurso que o próprio código marca como incompleto: a função de pose a partir de uma foto em `src/espresso3d/pipeline/rigging.py` termina com uma mensagem de “não implementado ainda”. Trate pose por foto como trabalho futuro; ela não deve bloquear o primeiro GLB. O restante das opções também precisa de validação no computador, porque os testes automatizados não substituem uma execução real do motor e da GPU.
+Há pelo menos um recurso que o próprio código marca como incompleto: em `src/espresso3d/pipeline/rigging.py`, `apply_rig()` ainda não aplica nenhuma pose — nem a descrita por texto, nem a extraída de uma foto de referência, mesmo com o UniRig instalado — e termina com uma mensagem de “não implementado ainda”. O pipeline (`src/espresso3d/pipeline/__init__.py`) captura esse erro e segue sem travar a geração, exportando a malha sem rig e com um aviso. Trate pose/rig como trabalho futuro; isso não deve bloquear o primeiro GLB. O restante das opções também precisa de validação no computador, porque os testes automatizados não substituem uma execução real do motor e da GPU.
 
 ## 9. Registrar o que foi confirmado
 
@@ -186,6 +214,6 @@ Considere o primeiro marco concluído quando, em uma instalação nova do projet
 
 ### Referências
 
-- [README do projeto](../../README.md)
-- [Setup técnico já existente](SETUP.md)
+- [README do projeto](../README.md)
+- [Índice de documentação](README.md)
 - [Instalação local do PyTorch](https://pytorch.org/get-started/locally/)

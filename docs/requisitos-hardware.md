@@ -59,7 +59,18 @@ ainda não estão implementados.
 
 Em 2026-11-03, a interface e a suíte de testes foram executadas em Windows,
 Python 3.11.9 e uma NVIDIA GeForce RTX 3060 com 6 GB de VRAM. Os testes passaram,
-mas a geração com CUDA e os motores 3D ainda não foram validados nesse ambiente.
+mas a geração com CUDA e os motores 3D ainda não haviam sido validados nesse
+ambiente.
+
+Em 2026-12-16, nesse mesmo computador, PyTorch 2.15.0+cu132 foi instalado via
+`pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132`
+(seletor oficial, CUDA 13.2 — o driver instalado relata suporte até CUDA 13.3)
+e `torch.cuda.is_available()` retornou `True`, identificando a
+"NVIDIA GeForce RTX 3060 Laptop GPU". Isso confirma que o PyTorch consegue usar
+a GPU neste ambiente. A geração de malha pelos motores (TripoSR, Stable Fast 3D,
+InstantMesh) continua não validada: ter CUDA disponível é necessário, mas não
+é a mesma coisa que um motor gerar um modelo de verdade.
+
 Essa configuração é um registro de desenvolvimento, não um requisito mínimo
 nem uma certificação de compatibilidade.
 
