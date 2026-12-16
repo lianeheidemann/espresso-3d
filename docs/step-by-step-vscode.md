@@ -12,7 +12,7 @@ Este roteiro parte do estado atual do repositório: o código foi escrito, mas a
 - [x] 4. Instalar o projeto e abrir a interface
 - [x] 5. Rodar a verificação automatizada
 - [x] 6. Habilitar a RTX 3060 no PyTorch
-- [ ] 7. Instalar e testar um único motor
+- [x] 7. Instalar e testar um único motor
 - [ ] 8. Implementar o que falta depois da primeira geração
 - [ ] 9. Registrar o que foi confirmado
 
@@ -152,15 +152,39 @@ GPU: NVIDIA GeForce RTX 3060 Laptop GPU
 
 O download do wheel do `torch` tem cerca de 2,1 GB; confira espaço livre em disco antes de instalar (neste computador, o disco C: ficou em 98% de uso, com 11 GB livres, após a instalação). Isso confirma que o PyTorch enxerga a GPU — a geração 3D pelos motores (etapa 7) ainda não foi testada nesta máquina.
 
-## 7. Instalar e testar um único motor
+## 7. Instalar e testar um único motor ✅
 
-Comece pelo **TripoSR**. Com `.venv` ativo, use a instalação indicada no README:
+Comece pelo **TripoSR**. **O comando do README antigo (`pip install git+https://github.com/VAST-AI-Research/TripoSR.git`) não funciona** — esse repositório não tem `setup.py`/`pyproject.toml`, então o pip recusa a instalação. O método real, testado neste guia:
 
-```powershell
-python -m pip install git+https://github.com/VAST-AI-Research/TripoSR.git
-```
+1. **Clone o TripoSR fora da pasta do projeto** (pasta irmã, não dentro de `espresso-3d`, para não misturar os dois repositórios Git):
+   ```powershell
+   cd ..
+   git clone https://github.com/VAST-AI-Research/TripoSR.git
+   ```
 
-Feche e reabra o app no mesmo terminal. Na aba **Image → 3D**, escolha **TripoSR** explicitamente, carregue uma imagem simples de um objeto com fundo limpo e mantenha as opções básicas:
+2. **Compile o `torchmcubes` (dependência nativa) sem precisar do CUDA Toolkit.** O PyTorch instalado no passo 6 já é uma build CUDA, e o CMake do próprio PyTorch exige um CUDA Toolkit completo e funcional para compilar qualquer extensão nativa contra ele — mesmo quando a extensão (como o `torchmcubes`) só precisa da CPU. Para evitar esse problema, construa o pacote contra um PyTorch CPU-only descartável, depois instale o `.whl` resultante no `.venv` do projeto:
+   ```powershell
+   py -3.11 -m venv $env:TEMP\mcubes_cpu_venv
+   & $env:TEMP\mcubes_cpu_venv\Scripts\python.exe -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+   & $env:TEMP\mcubes_cpu_venv\Scripts\python.exe -m pip install scikit-build-core cmake ninja "pybind11[global]"
+   & $env:TEMP\mcubes_cpu_venv\Scripts\python.exe -m pip wheel --no-build-isolation --no-deps -w $env:TEMP\mcubes_wheel "git+https://github.com/tatsy/torchmcubes.git"
+   .\.venv\Scripts\python.exe -m pip install $env:TEMP\mcubes_wheel\torchmcubes-*.whl
+   ```
+   Isso produz um `torchmcubes` que roda a extração de malha (marching cubes) na CPU — mais lento que uma build CUDA, mas correto, e sem precisar instalar o CUDA Toolkit. A inferência da rede neural do TripoSR continua na GPU normalmente.
+
+3. **Instale as demais dependências do TripoSR no `.venv` do projeto, sem usar `pip install -r requirements.txt` direto** — esse arquivo fixa versões antigas (`Pillow==10.1.0`, `trimesh==4.0.5`, `transformers==4.35.0` etc.) que rebaixariam pacotes que o próprio Espresso3D já usa em versões mais novas (Gradio, Pillow, trimesh, huggingface-hub). Em vez disso, instale sem fixar essas versões:
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install omegaconf einops transformers rembg huggingface-hub "imageio[ffmpeg]" xatlas moderngl onnxruntime
+   ```
+   **Atenção:** o checkpoint publicado do TripoSR (`stabilityai/TripoSR`) foi salvo com uma versão antiga da biblioteca `transformers`, cujo `ViTModel` usava nomes de camada diferentes dos usados pelas versões atuais (`transformers` 5.x renomeou `encoder.layer.N.attention.attention.{query,key,value}` para `layers.N.attention.{q_proj,k_proj,v_proj,o_proj}`, e `intermediate.dense`/`output.dense` para `mlp.fc1`/`mlp.fc2`). Sem ajuste, `model.load_state_dict(ckpt)` falha com dezenas de chaves ausentes/inesperadas. A correção fica só no repositório clonado do TripoSR (não no código do Espresso3D): adicione uma função de remapeamento de chaves em `tsr/system.py`, chamada antes de `model.load_state_dict(ckpt)` em `TSR.from_pretrained`.
+
+4. **Torne o pacote `tsr` importável no `.venv` do projeto** com um arquivo `.pth` (o TripoSR não tem empacotamento, então `pip install -e` não funciona nele):
+   ```powershell
+   $sitePackages = .\.venv\Scripts\python.exe -c "import site; print(site.getsitepackages()[0])"
+   "C:\caminho\completo\para\TripoSR" | Out-File -Encoding ascii "$sitePackages\triposr.pth"
+   ```
+
+Com isso pronto, feche e reabra o app no mesmo terminal. Na aba **Image → 3D**, escolha **TripoSR** explicitamente, carregue uma imagem simples de um objeto com fundo limpo e mantenha as opções básicas:
 
 - uma imagem por vez;
 - textura ligada;
@@ -168,9 +192,11 @@ Feche e reabra o app no mesmo terminal. Na aba **Image → 3D**, escolha **Tripo
 - pose desligada;
 - exportação `.glb`.
 
-Clique em **Generate 3D model**. Na primeira execução, o motor pode baixar vários gigabytes de pesos; aguarde e confira o terminal. Quando concluir, verifique se o arquivo aparece na interface e foi criado em `outputs/`. Abra o GLB no visualizador e importe-o no Blender ou em outro visualizador 3D para confirmar escala, geometria e textura.
+Clique em **Generate 3D model**. Na primeira execução, o motor baixa os pesos (TripoSR: ~1,7 GB; modelo de remoção de fundo do `rembg`: ~1 GB) e isso pode levar alguns minutos; aguarde e confira o terminal. Quando concluir, verifique se o arquivo aparece na interface e foi criado em `outputs/`. Abra o GLB no visualizador e importe-o no Blender ou em outro visualizador 3D para confirmar escala, geometria e textura.
 
 Se a VRAM acabar, tente uma imagem menor e mantenha somente uma geração ativa. Registre o erro exato antes de alterar opções ou dependências.
+
+**Resultado observado em 2026-12-16** (Windows 11, RTX 3060 Laptop 6 GB, Python 3.11.9, PyTorch 2.15.0+cu132): seguindo os quatro passos acima — sem instalar o CUDA Toolkit — o motor TripoSR gerou um modelo real a partir de `examples/chair.png` do próprio repositório do TripoSR, tanto pelo script `run.py` do TripoSR quanto pela aba **Image → 3D** do Espresso3D. Pela interface do Espresso3D: `engine: tripo_sr`, `faces: 3999`, `parts: 1`, `duration_s: 37.8`, `warnings: []`, arquivo `model.glb` (72 896 bytes) criado em `outputs/<timestamp>_model/`, confirmado por leitura direta do disco e do `meta.json` gerado. O `torchmcubes` CPU-only emite um aviso esperado ("torchmcubes was built without CUDA support...") e continua corretamente. Espaço em disco: a instalação completa (TripoSR clonado, dependências, pesos baixados) consumiu a maior parte dos ~13 GB livres que havia antes de começar — se o disco estiver muito cheio, libere espaço antes de repetir estes passos.
 
 ## 8. O que implementar depois que a primeira geração funcionar
 

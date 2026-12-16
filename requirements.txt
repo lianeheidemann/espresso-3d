@@ -26,9 +26,11 @@ pytest>=8.0                 # verificado: 9.2.0 (81 testes aprovados)
 # --- opcionais (instale só o que for usar) ---------------------------------
 # torch torchvision         # PyTorch com CUDA; verificado: 2.15.0+cu132, CUDA
 #                            # disponível na RTX 3060 Laptop (seletor oficial,
-#                            # --index-url .../whl/cu132); geração pelos
-#                            # motores abaixo ainda não validada
-# git+https://github.com/VAST-AI-Research/TripoSR.git      # motor TripoSR
+#                            # --index-url .../whl/cu132); geração validada com
+#                            # o motor TripoSR em 2026-12-16 (ver abaixo)
+# motor TripoSR: NÃO é "pip install git+...": o repositório não tem setup.py/
+# pyproject.toml. Instalação real, verificada em 2026-12-16 (sem precisar do
+# CUDA Toolkit): ver docs/step-by-step-vscode.md, etapa 7.
 # git+https://github.com/Stability-AI/stable-fast-3d.git   # motor Stable Fast 3D
 # segment-anything          # dividir em partes (precisa do checkpoint vit_b)
 # realesrgan basicsr        # melhorar imagem antes de gerar

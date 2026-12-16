@@ -28,7 +28,13 @@ class TripoSR(Engine):
         except ImportError as exc:  # pragma: no cover - depends on download
             raise MissingDependency(
                 "tsr (TripoSR)",
-                "pip install git+https://github.com/VAST-AI-Research/TripoSR.git",
+                "TripoSR has no setup.py/pyproject.toml, so it cannot be pip-installed "
+                "from git. See docs/step-by-step-vscode.md, step 7, for the real install "
+                "steps: clone the repo as a sibling folder, build torchmcubes against a "
+                "throwaway CPU-only PyTorch (no CUDA Toolkit needed), install the rest of "
+                "TripoSR's dependencies without its old exact pins, patch its checkpoint "
+                "loading for current transformers versions, and make tsr importable via a "
+                ".pth file.",
             ) from exc
 
         import torch

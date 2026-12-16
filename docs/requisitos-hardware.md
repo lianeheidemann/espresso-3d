@@ -67,9 +67,14 @@ Em 2026-12-16, nesse mesmo computador, PyTorch 2.15.0+cu132 foi instalado via
 (seletor oficial, CUDA 13.2 — o driver instalado relata suporte até CUDA 13.3)
 e `torch.cuda.is_available()` retornou `True`, identificando a
 "NVIDIA GeForce RTX 3060 Laptop GPU". Isso confirma que o PyTorch consegue usar
-a GPU neste ambiente. A geração de malha pelos motores (TripoSR, Stable Fast 3D,
-InstantMesh) continua não validada: ter CUDA disponível é necessário, mas não
-é a mesma coisa que um motor gerar um modelo de verdade.
+a GPU neste ambiente.
+
+Ainda em 2026-12-16, o motor **TripoSR** gerou uma malha real a partir de uma
+imagem pela própria aba **Image → 3D** do Espresso3D: `engine: tripo_sr`,
+3999 faces, 1 parte, 37,8s, sem avisos, `.glb` de 72 896 bytes criado em
+`outputs/`. A instalação não exigiu o CUDA Toolkit (ver
+[guia passo a passo](step-by-step-vscode.md), etapa 7, para o método real). Os
+motores **Stable Fast 3D** e **InstantMesh** continuam não validados.
 
 Essa configuração é um registro de desenvolvimento, não um requisito mínimo
 nem uma certificação de compatibilidade.
