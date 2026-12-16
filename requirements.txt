@@ -31,7 +31,11 @@ pytest>=8.0                 # verificado: 9.2.0 (81 testes aprovados)
 # motor TripoSR: NÃO é "pip install git+...": o repositório não tem setup.py/
 # pyproject.toml. Instalação real, verificada em 2026-12-16 (sem precisar do
 # CUDA Toolkit): ver docs/step-by-step-vscode.md, etapa 7.
-# git+https://github.com/Stability-AI/stable-fast-3d.git   # motor Stable Fast 3D
+# motor Stable Fast 3D: também NÃO é "pip install git+...": o repositório não
+# tem setup.py/pyproject.toml na raiz, e tem duas extensões C++ (texture_baker,
+# uv_unwrapper) que precisam ser compiladas, além de pesos gated no Hugging
+# Face. Instalação real, verificada em 2026-12-16: ver
+# docs/step-by-step-vscode.md, etapa 7.
 # segment-anything          # dividir em partes (precisa do checkpoint vit_b)
 # realesrgan basicsr        # melhorar imagem antes de gerar
 # mediapipe                 # pose a partir de foto de referência

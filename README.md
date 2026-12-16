@@ -69,6 +69,16 @@ Open `http://localhost:7860`. For a guided Windows and VS Code setup, see
 [`docs/step-by-step-vscode.md`](docs/step-by-step-vscode.md). See the
 [hardware requirements](docs/requisitos-hardware.md) before selecting a 3D engine.
 
+`http://localhost:7860` is not a hosted website: it is a local web server that
+`python -m espresso3d` starts on your own machine, and the page in your
+browser only works while that command keeps running. If you close the
+terminal it's running in, press Ctrl+C, close VS Code, or shut down or sleep
+the computer, the server stops and the page in your browser goes blank or
+stops responding — reopening the browser tab will not bring it back. To use
+the app again, run `python -m espresso3d` again (with the virtual environment
+activated) and open `http://localhost:7860` again. Keep that terminal open
+and running for as long as you want to use the interface.
+
 ### 3D generation
 
 Practical generation requires CUDA-enabled PyTorch, an engine, and its weights;
@@ -99,11 +109,26 @@ never commit a token or paste it into chat:
 
 The **TripoSR** engine was validated end-to-end on the reference RTX 3060 on
 2026-12-16: a real image produced a textured `.glb` mesh through the app's own
-**Image → 3D** tab (3,999 faces, 37.8s, no warnings). TripoSR is not
-pip-installable (its repository has no `setup.py`/`pyproject.toml`); see
+**Image → 3D** tab (3,999 faces, 37.8s, no warnings; also tested with 20,000
+polygons/Smart Topology, 19,999 faces). Both engines' adapters now run
+background removal before generation — without it, a real photo (not a
+pre-cropped example) confuses the model into producing a meaningless mesh; see
+step 7 of the guide below for the bug and fix. TripoSR is not pip-installable
+(its repository has no `setup.py`/`pyproject.toml`); see
 [`docs/step-by-step-vscode.md`](docs/step-by-step-vscode.md), step 7, for the
-real install steps, which do not require installing the CUDA Toolkit. Stable
-Fast 3D and InstantMesh are present as engine adapters but not yet validated.
+real install steps, which do not require installing the CUDA Toolkit.
+
+The **Stable Fast 3D** engine (also not pip-installable, and needing two
+native C++ extensions compiled locally) was installed and validated on its
+own, via its own `run.py` script, producing a real 20,000-face `.glb` after
+fixing four real compatibility bugs — see step 7 of the guide for details.
+Testing it through the app itself, though, hit a real hardware limit: loading
+its full model stack (heavier than TripoSR's) alongside everything else
+normally running on the 16 GB RAM reference machine came close to exhausting
+system RAM and interrupted generation. This is a genuine resource constraint
+on that machine, not a confirmed app bug, and in-app validation is still
+pending with more RAM headroom free. InstantMesh is present as an engine
+adapter but not yet validated.
 
 <p align="left">
   <a href="https://pytorch.org/" title="PyTorch: runs the 3D generation engines"><img src="https://img.shields.io/badge/PyTorch-optional-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch, optional for the base app"></a>
@@ -116,7 +141,7 @@ Fast 3D and InstantMesh are present as engine adapters but not yet validated.
 | Engine | Suggested VRAM | Notes |
 |---|---:|---|
 | TripoSR | 4 GB+ | Fast; no PBR textures |
-| Stable Fast 3D | 6 GB+ | PBR textures; check its model license for commercial use |
+| Stable Fast 3D | 6 GB+ | PBR textures; check its model license for commercial use; also needs system RAM headroom beyond the base app (came close to exhausting 16 GB on the reference machine) |
 | InstantMesh | 8 GB+ | Multi-view generation |
 
 Install only the engine you intend to use. Engine packages and model weights
@@ -174,7 +199,7 @@ To add an engine, implement the `Engine` interface under
 ## Roadmap
 > - [x] Interface, pipeline, export and model library
 > - [x] CUDA-enabled PyTorch validated on the reference GPU (see [hardware requirements](docs/requisitos-hardware.md))
-> - [x] End-to-end mesh generation validated on real hardware (TripoSR; Stable Fast 3D and InstantMesh still pending)
+> - [x] End-to-end mesh generation validated on real hardware (TripoSR; Stable Fast 3D validated on its own, in-app test pending more RAM headroom; InstantMesh still pending)
 > - [ ] Rigging, pose application, and pose extraction from photos
 > - [ ] Research framework (dataset, metrics, hardware profiling, statistical analysis)
 

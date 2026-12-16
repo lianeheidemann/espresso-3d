@@ -37,10 +37,13 @@ também depende do sistema, da resolução, do tamanho do lote e das demais opç
 Feche aplicativos que usem a GPU e processe imagens em lotes menores se houver
 falta de memória.
 
-O projeto ainda não validou a geração local com esses motores. Portanto, a
-compatibilidade real depende também das versões do sistema operacional,
-PyTorch, CUDA e das dependências exigidas por cada motor. A presença de uma GPU
-ou de `nvidia-smi` não confirma que o PyTorch instalado consegue usá-la.
+TripoSR e Stable Fast 3D já foram validados nesta máquina de referência (veja
+a seção abaixo); InstantMesh ainda não. A compatibilidade real depende também
+das versões do sistema operacional, PyTorch, CUDA e das dependências exigidas
+por cada motor, e Stable Fast 3D em particular precisa de RAM suficiente para
+seu modelo completo, além da VRAM — veja a observação sobre RAM na seção
+abaixo. A presença de uma GPU ou de `nvidia-smi` não confirma que o PyTorch
+instalado consegue usá-la.
 
 ## Componentes opcionais
 
@@ -73,8 +76,24 @@ Ainda em 2026-12-16, o motor **TripoSR** gerou uma malha real a partir de uma
 imagem pela própria aba **Image → 3D** do Espresso3D: `engine: tripo_sr`,
 3999 faces, 1 parte, 37,8s, sem avisos, `.glb` de 72 896 bytes criado em
 `outputs/`. A instalação não exigiu o CUDA Toolkit (ver
-[guia passo a passo](step-by-step-vscode.md), etapa 7, para o método real). Os
-motores **Stable Fast 3D** e **InstantMesh** continuam não validados.
+[guia passo a passo](step-by-step-vscode.md), etapa 7, para o método real).
+Essa primeira validação usou uma imagem de exemplo já sem fundo; testando
+depois com uma foto real de fundo branco liso, o motor produziu uma malha
+sem sentido até o adaptador do Espresso3D ganhar remoção de fundo automática
+— corrigido no mesmo dia (detalhes no guia passo a passo).
+
+O motor **Stable Fast 3D** foi instalado e validado em si (pelo script
+`run.py` do próprio motor, gerando um `mesh.glb` real de 20 000 faces),
+depois de corrigir quatro bugs reais de compatibilidade (versão do
+`transformers`, backend do `safetensors`, build de uma extensão nativa, e a
+mesma falta de remoção de fundo do TripoSR — detalhes no
+[guia passo a passo](step-by-step-vscode.md), etapa 7). Testando pela aba
+**Image → 3D** do app de verdade, porém, carregar o modelo completo desse
+motor (bem mais pesado que o TripoSR: DINOv2-large, CLIP, decoder, texture
+baker e o modelo de remoção de fundo) chegou perto de esgotar os 16 GB de RAM
+desta máquina enquanto outros programas também rodavam, interrompendo a
+geração — um limite real de hardware, não um bug, e que ainda não foi
+testado com memória de sobra. O motor **InstantMesh** continua não validado.
 
 Essa configuração é um registro de desenvolvimento, não um requisito mínimo
 nem uma certificação de compatibilidade.

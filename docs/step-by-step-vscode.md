@@ -92,6 +92,16 @@ python -m espresso3d
 
 A instalação editável registra o pacote que mora em `src/`. O servidor deve informar o endereço local `http://localhost:7860`; abra esse endereço no navegador.
 
+`http://localhost:7860` não é um site hospedado: é um servidor local que o
+próprio comando `python -m espresso3d` inicia na sua máquina, e a página só
+funciona enquanto esse comando continua rodando naquele terminal. Se você
+fechar o terminal, apertar **Ctrl+C**, fechar o VS Code, ou colocar o
+computador para dormir/desligar, o servidor para e a página no navegador fica
+em branco ou para de responder — reabrir a aba não resolve. Para usar de
+novo, rode `python -m espresso3d` outra vez (com o ambiente virtual ativo) e
+abra `http://localhost:7860` de novo. Mantenha esse terminal aberto e
+rodando enquanto estiver usando a interface.
+
 Nesta primeira etapa, confira somente se:
 
 - a interface abre sem traceback no terminal;
@@ -197,6 +207,111 @@ Clique em **Generate 3D model**. Na primeira execução, o motor baixa os pesos 
 Se a VRAM acabar, tente uma imagem menor e mantenha somente uma geração ativa. Registre o erro exato antes de alterar opções ou dependências.
 
 **Resultado observado em 2026-12-16** (Windows 11, RTX 3060 Laptop 6 GB, Python 3.11.9, PyTorch 2.15.0+cu132): seguindo os quatro passos acima — sem instalar o CUDA Toolkit — o motor TripoSR gerou um modelo real a partir de `examples/chair.png` do próprio repositório do TripoSR, tanto pelo script `run.py` do TripoSR quanto pela aba **Image → 3D** do Espresso3D. Pela interface do Espresso3D: `engine: tripo_sr`, `faces: 3999`, `parts: 1`, `duration_s: 37.8`, `warnings: []`, arquivo `model.glb` (72 896 bytes) criado em `outputs/<timestamp>_model/`, confirmado por leitura direta do disco e do `meta.json` gerado. O `torchmcubes` CPU-only emite um aviso esperado ("torchmcubes was built without CUDA support...") e continua corretamente. Espaço em disco: a instalação completa (TripoSR clonado, dependências, pesos baixados) consumiu a maior parte dos ~13 GB livres que havia antes de começar — se o disco estiver muito cheio, libere espaço antes de repetir estes passos.
+
+**Bug real encontrado depois, corrigido em 2026-12-16:** o adaptador
+`src/espresso3d/engines/tripo_sr.py` do Espresso3D não fazia remoção de fundo
+antes de passar a imagem para o TripoSR. O `examples/chair.png` usado no teste
+acima já vem sem fundo (pronto para o modelo), então o teste passou mesmo
+sem essa etapa. Com uma foto real de fundo branco liso (um boneco de vinil),
+o resultado foi uma malha errada — uma "lâmina" fina sem relação com a
+imagem — porque o TripoSR interpretou o fundo branco como parte do objeto.
+O próprio `run.py` do TripoSR sempre roda `rembg` (remoção de fundo) e
+recorte do primeiro plano antes de gerar; o adaptador do Espresso3D agora
+reproduz exatamente esse pré-processamento
+(`remove_background` + `resize_foreground`, mais o composite sobre fundo
+cinza 0.5 que o TripoSR espera). Depois da correção, a mesma foto do boneco
+de vinil gerou uma malha correta e reconhecível (corpo redondo, braços,
+óculos), testada tanto com 4 000 polígonos/"High Detail" (3 999 faces, 51,6s)
+quanto com 20 000 polígonos/"Smart Topology" (19 999 faces, 50,9s), as duas
+pela aba **Image → 3D** do app de verdade.
+
+### Stable Fast 3D
+
+Depois do TripoSR, o segundo motor instalado e testado foi o **Stable Fast 3D**.
+**O comando documentado antes em `stable_fast_3d.py` e no README
+(`pip install git+https://github.com/Stability-AI/stable-fast-3d.git`) também
+não funciona** — esse repositório não tem `setup.py`/`pyproject.toml` na
+raiz. O método real, testado neste guia:
+
+1. **Clone como pasta irmã** do projeto (fora de `espresso-3d`):
+   ```powershell
+   cd ..
+   git clone https://github.com/Stability-AI/stable-fast-3d.git
+   ```
+
+2. **Instale as dependências que faltam sem fixar as versões antigas** do
+   `requirements.txt` do repositório (que rebaixariam `transformers`,
+   `huggingface-hub`, `trimesh` e `numpy` já usados pelo Espresso3D, do mesmo
+   jeito que aconteceu com o TripoSR):
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install jaxtyping open_clip_torch gpytoolbox pynanoinstantmeshes
+   ```
+
+3. **Compile as duas extensões C++** (`texture_baker/`, `uv_unwrapper/`) de
+   dentro da pasta clonada, com o ambiente MSVC ativado
+   (`vcvars64.bat`) e `USE_CUDA=0` explícito (veja o bug de CUDA abaixo):
+   ```powershell
+   $env:USE_CUDA = "0"
+   .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps ".\texture_baker" ".\uv_unwrapper"
+   ```
+   Ao contrário do esperado pelo próprio README do Stable Fast 3D (que
+   descreve o suporte a Windows como "experimental"), as flags de
+   GCC/Clang nos `setup.py` dessas pastas (`-fopenmp`, `-march=native`) não
+   precisaram de ajuste: o MSVC do PyTorch 2.15 as tolera.
+
+4. **Torne o pacote `sf3d` importável** no `.venv` do projeto com um arquivo
+   `.pth`, do mesmo jeito que foi feito para o `tsr` do TripoSR.
+
+5. **Peça acesso aos pesos gated no Hugging Face** e configure o token: veja
+   a seção ["3D generation" do README](../README.md#3d-generation) para o
+   passo a passo completo do `.env`/`HF_TOKEN`.
+
+**Quatro bugs reais encontrados e corrigidos (2026-12-16)**, nenhum deles no
+código do Espresso3D exceto o último:
+
+1. `transformers>=5` removeu `find_pruneable_heads_and_indices`,
+   `prune_linear_layer` e `PreTrainedModel.get_head_mask` — o `dinov2.py`
+   vendorizado pelo Stable Fast 3D (sua própria cópia do modelo DINOv2)
+   ainda dependia deles. Corrigido com stubs/reimplementação mínima
+   **no repositório clonado** (`sf3d/models/tokenizers/dinov2.py`).
+2. O backend `"mmap"` padrão do `safetensors` 0.8.0 trava com um *access
+   violation* do Windows ao carregar os pesos com PyTorch 2.15.0+cu132; o
+   backend `"pread"` carrega o mesmo arquivo sem problema. Corrigido em
+   `sf3d/system.py` (`load_model(model, weight_path, backend="pread")`).
+3. Instalar o CUDA Toolkit (etapa 7, TripoSR) deixa
+   `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v<versão>` no disco;
+   o `torch.utils.cpp_extension` detecta esse diretório automaticamente,
+   mesmo sem `CUDA_HOME`/`CUDA_PATH` na sessão, e tentou recompilar
+   `texture_baker` com CUDA usando esse Toolkit — que não tem os headers
+   `crt/` reais (só stubs de depreciação), gerando outro *access violation*.
+   Corrigido forçando `USE_CUDA=0` ao instalar esse pacote (passo 3 acima).
+4. **O bug mais importante:** o adaptador `stable_fast_3d.py` do Espresso3D
+   não fazia remoção de fundo antes de passar a imagem para o motor —
+   exatamente o mesmo problema encontrado depois no TripoSR (veja a nota
+   acima). Sem isso, o Stable Fast 3D falha direto com
+   `ValueError: Image must be in RGBA mode`, porque seu `prepare_image()`
+   exige um canal alfa como máscara de primeiro plano. Corrigido
+   reproduzindo o mesmo pré-processamento do `run.py` do próprio motor
+   (`remove_background` + `resize_foreground`) no adaptador do Espresso3D.
+
+Depois dessas quatro correções, `python run.py demo_files/examples/chair1.png
+--output-dir output/` (dentro da pasta clonada) gerou um `mesh.glb` real
+(20 000 faces, confirmado com `trimesh`), validando o motor em si.
+
+**Testando pela aba Image → 3D do app de verdade**, apareceu um quinto
+problema — não um bug de código, mas um limite real de hardware: carregar
+o modelo completo do Stable Fast 3D (DINOv2-large + CLIP ViT-B-32 + decoder +
+texture baker + o próprio modelo de remoção de fundo do `rembg`) ao mesmo
+tempo que o resto do que normalmente roda neste notebook (VS Code, outras
+sessões de IA, navegador) chegou perto de esgotar os **16 GB de RAM** da
+máquina — em um teste, a RAM livre caiu para ~750 MB e até o PowerShell
+travou com `OutOfMemoryException`. Isso fez a própria remoção de fundo
+(`rembg`) falhar no meio da geração, com um erro do ONNX Runtime
+(`Failed to allocate memory for requested buffer`). Esse é um limite real
+desta configuração de 16 GB de RAM, não um bug a esconder: feche programas
+que não precisa (editores, outras sessões de IA) antes de gerar com motores
+pesados como o Stable Fast 3D, e valide com memória de sobra antes de
+confiar no resultado em produção.
 
 ## 8. O que implementar depois que a primeira geração funcionar
 

@@ -22,6 +22,7 @@ class StableFast3D(Engine):
     )
 
     _model = None
+    _rembg_session = None
 
     def _load(self):
         if self._model is not None:
@@ -31,7 +32,13 @@ class StableFast3D(Engine):
         except ImportError as exc:  # pragma: no cover - depends on download
             raise MissingDependency(
                 "sf3d (Stable Fast 3D)",
-                "pip install git+https://github.com/Stability-AI/stable-fast-3d.git",
+                "Stable Fast 3D has no setup.py/pyproject.toml, so it cannot be "
+                "pip-installed from git. See docs/step-by-step-vscode.md, step 7, "
+                "for the real install steps: clone the repo as a sibling folder, "
+                "install its dependencies without its old exact pins, compile its "
+                "two native extensions (texture_baker, uv_unwrapper), make sf3d "
+                "importable via a .pth file, and request access to its gated "
+                "weights on Hugging Face.",
             ) from exc
 
         import torch
@@ -45,9 +52,18 @@ class StableFast3D(Engine):
         return model
 
     def _generate(self, image, cfg: PipelineConfig):  # pragma: no cover - needs a GPU
+        import rembg
         import torch
+        from sf3d.utils import remove_background, resize_foreground
 
         model = self._load()
+        # SF3D requires an RGBA image whose alpha channel is a foreground
+        # mask; run background removal unless the image already carries one
+        # (e.g. from the segmentation stage), same as the engine's own run.py.
+        if StableFast3D._rembg_session is None:
+            StableFast3D._rembg_session = rembg.new_session()
+        image = remove_background(image.convert("RGBA"), StableFast3D._rembg_session)
+        image = resize_foreground(image, 0.85)
         with torch.no_grad():
             mesh, _ = model.run_image(
                 image,

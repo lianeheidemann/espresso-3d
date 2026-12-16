@@ -19,6 +19,7 @@ class TripoSR(Engine):
     )
 
     _model = None
+    _rembg_session = None
 
     def _load(self):
         if self._model is not None:
@@ -50,10 +51,27 @@ class TripoSR(Engine):
         return model
 
     def _generate(self, image, cfg: PipelineConfig):  # pragma: no cover - needs a GPU
+        import numpy as np
+        import rembg
         import torch
+        from PIL import Image
+        from tsr.utils import remove_background, resize_foreground
 
         model = self._load()
         device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        # TripoSR requires a foreground-only image composited over a mid-gray
+        # background; run background removal unless the image already has an
+        # alpha mask (e.g. from the segmentation stage), same as the engine's
+        # own run.py.
+        if TripoSR._rembg_session is None:
+            TripoSR._rembg_session = rembg.new_session()
+        fg = remove_background(image, TripoSR._rembg_session)
+        fg = resize_foreground(fg, 0.85)
+        fg = np.array(fg).astype(np.float32) / 255.0
+        fg = fg[:, :, :3] * fg[:, :, 3:4] + (1 - fg[:, :, 3:4]) * 0.5
+        image = Image.fromarray((fg * 255.0).astype(np.uint8))
+
         with torch.no_grad():
             codes = model([image], device=device)
             meshes = model.extract_mesh(codes, has_vertex_color=cfg.generate_texture)
